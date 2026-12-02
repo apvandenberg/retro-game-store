@@ -7,8 +7,8 @@ drop table if exists Employee;
 
 drop table if exists Employee;
 create table Employee (
-	id int primary key,
-	username varchar(30) unique,
+	id int primary key not null AUTO_INCREMENT,
+	username varchar(30) unique not null,
 	email varchar(50) unique,
 	password char(64) not null,
 	must_reset bool
@@ -22,7 +22,7 @@ create table Category (
 
 drop table if exists Product;
 create table Product (
-	id int primary key not null,
+	id int primary key not null AUTO_INCREMENT,
 	name char(30) not null,
 	description char(255),
 	price decimal(10,2),
@@ -36,8 +36,8 @@ create table Product (
 
 drop table if exists Customer;
 create table Customer (
-	id int primary key,
-	username varchar(30) unique,
+	id int primary key AUTO_INCREMENT,
+	username varchar(30) unique not null,
 	password char(64) not null,
 	first_name varchar(20),
 	last_name varchar(20),
@@ -47,7 +47,7 @@ create table Customer (
 
 drop table if exists Orders;
 create table Orders (
-	id int primary key,
+	id int primary key AUTO_INCREMENT,
 	total decimal(10,2),
 	time timestamp,
 	status enum('Delivered', 'Cancelled', 'Shipped', 'Processing'),
@@ -57,7 +57,7 @@ create table Orders (
 
 drop table if exists ProductHistory;
 create table ProductHistory (
-	id int primary key,
+	id int primary key AUTO_INCREMENT,
 	action enum('insert', 'update', 'delete'),
 	time timestamp,
 	product_id int,

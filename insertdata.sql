@@ -5,9 +5,9 @@ call create_employee("dmjezows", "dmjezows@retro.com");
 
 -- Customers
 insert into Customer (id, username, password, first_name, last_name, email, address)
-			  values (0, "dpteddy", sha256("TeddyRetro2026!"), "Dominic", "Teddy", "dpteddy@gmail.com", "123 Main St. Houghton, MI"),
-					 (1, "madupla", sha256("RetroGames2026!"), "Mark", "Duplass", "madupla@gmail.com", "456 Oak St. Hancock, MI"),
-					 (2, "mmfisch", sha256("warfStache2012!"), "Mark", "Fischbach", "mmfisch@gmail.com", "789 Pine St. Calumet, MI");
+			  values (0, "dpteddy", sha2("TeddyRetro2026!", 256), "Dominic", "Teddy", "dpteddy@gmail.com", "123 Main St. Houghton, MI"),
+					 (1, "madupla", sha2("RetroGames2026!", 256), "Mark", "Duplass", "madupla@gmail.com", "456 Oak St. Hancock, MI"),
+					 (2, "mmfisch", sha2("warfStache2012!", 256), "Mark", "Fischbach", "mmfisch@gmail.com", "789 Pine St. Calumet, MI");
 
 -- Categories
 call insert_category("Games", "Physical copies of retro video games");
