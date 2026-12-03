@@ -4,7 +4,7 @@ import * as controller from './controller.js';
 const router = express.Router();
 
 router.get('/', (req, res) => {
-	res.render('index', { title: 'CS3425 Course Project' });
+	res.render('main', { title: 'Retro Game Store' });
 });
 
 // database connection example
