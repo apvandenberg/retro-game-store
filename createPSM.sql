@@ -61,24 +61,20 @@ END //
 
 drop procedure if exists log_product_update //
 create procedure log_product_update(
-	in action enum('insert', 'update', 'delete'),
-	in product_id int,
-	in order_id int,
-	in customer_id int,
-	in employee_id int,
-	in old_stock decimal(10,2),
-	in new_stock decimal(10,2),
-	in old_price decimal(10,2),
-	in new_price decimal(10,2)
+	in p_action enum('insert', 'update', 'delete'),
+	in p_id int,
+	in o_id int,
+	in c_id int,
+	in e_id int,
+	in o_stock decimal(10,2),
+	in n_stock decimal(10,2),
+	in o_price decimal(10,2),
+	in n_price decimal(10,2)
 )
 begin
-	declare log_count int;
 	declare timing timestamp;
-	start transaction;
-	select count(*) into log_count from ProductHistory;
-	insert into ProductHistory (id, action, time, product_id, order_id, customer_id, employee_id, old_stock, new_stock, old_price, new_price)
-						values (log_count, action, CURRENT_TIMESTAMP(), product_id, order_id, customer_id, employee_id, old_stock, new_stock, old_price, new_price);
-	commit;
+	insert into ProductHistory (action, time, product_id, order_id, customer_id, employee_id, old_stock, new_stock, old_price, new_price)
+						values (p_action, CURRENT_TIMESTAMP(), p_id, o_id, c_id, e_id, o_stock, n_stock, o_price, n_price);
 end //
 
 
@@ -124,18 +120,22 @@ begin
     declare v_stock int;
     declare v_discontinued bool;
     declare v_total decimal(10,2) default 0;
+
     declare cart_cursor cursor for
         select product_id, quantity
         from ShoppingCart
         where customer_id = p_customer_id;
+    
     declare continue handler for not found
         set v_done = 1;
+    
     declare exit handler for sqlexception
     begin
         rollback;
         set p_order_id = null;
         resignal;
     end;
+    checkout_block: begin
     set p_order_id = null;
     set p_out_of_stock_product = null;
     start transaction;
@@ -145,20 +145,23 @@ begin
     open cart_cursor;
     cart_loop: loop
         fetch cart_cursor into v_product_id, v_quantity;
+    
         if v_done = 1 then
             leave cart_loop;
         end if;
+    
         select price, stock, discontinued
         into v_price, v_stock, v_discontinued
         from Product
         where id = v_product_id
         for update;
+    
         if v_stock < v_quantity or v_discontinued = true then
             set p_out_of_stock_product = v_product_id;
             close cart_cursor;
             rollback;
             set p_order_id = null;
-            return;
+            leave checkout_block;
         else
             insert into OrderItems (order_id, product_id, quantity, price)
             values (p_order_id, v_product_id, v_quantity, v_price);
@@ -166,9 +169,16 @@ begin
             set stock = stock - v_quantity
             where id = v_product_id;
             call log_product_update(
-                p_customer_id,
-                p_order_id
-            );
+			    'update',
+			    v_product_id,
+			    p_order_id,
+			    p_customer_id,
+			    null,
+			    v_stock,
+			    v_stock - v_quantity,
+			    v_price,
+			    v_price
+			);
             set v_total = v_total + (v_price * v_quantity);
         end if;
     end loop;
@@ -179,35 +189,7 @@ begin
     delete from ShoppingCart
     where customer_id = p_customer_id;
     commit;
+	end checkout_block;
 end //
 
-
-
-
-
-
 delimiter ;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

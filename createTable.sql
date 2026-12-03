@@ -1,4 +1,6 @@
 drop table if exists ProductHistory;
+drop table if exists OrderItems;
+drop table if exists ShoppingCart;
 drop table if exists Orders;
 drop table if exists Customer;
 drop table if exists Product;
@@ -72,4 +74,31 @@ create table ProductHistory (
 	foreign key (customer_id) references Customer(id),
 	foreign key (employee_id) references Employee(id),
 	foreign key (order_id) references Orders(id)
+);
+
+create table OrderItems (
+	order_id int not null,
+	product_id int not null,
+	quantity int not null,
+	price decimal(10,2) not null,
+	
+	primary key (order_id, product_id),
+	
+	foreign key (order_id) references Orders(id),
+	foreign key (product_id) references Product(id),
+	
+	check (quantity > 0) 
+);
+
+create table ShoppingCart (
+	customer_id int not null,
+	product_id int not null,
+	quantity int not null,
+	
+	primary key (customer_id, product_id),
+	
+	foreign key (customer_id) references Customer(id),
+	foreign key (product_id) references Product(id),
+	
+	check (quantity > 0) 
 );
