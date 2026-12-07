@@ -5,3 +5,22 @@
     <link rel="stylesheet" href="/stylesheets/style.css">
   </head>
   <body>
+    <header>
+      <h1 class="brand">Retro Game Store</h1>
+      <% if (!user) { %>
+        <nav>
+          <a href="/">Shop</a> 
+          <a href="/login">Log In</a>
+          <a href="/registration">Register</a>
+        </nav>
+      <% } else { %>
+        <nav>
+          <a href="/">Shop</a>
+          <a href="/cart">Cart</a>
+          <a href="/logout">Log Out</a>
+          <a href="/orders">My Orders</a>
+          <a href="/password-change">Change Password</a>
+        </nav>
+      <% } %>
+    </header>
+    <main>

@@ -23,7 +23,7 @@ export async function getProducts(req, res, next) {
 		);
 
 		console.log(products);
-		res.render('main', { title: 'Retro Game Store', products });
+		res.render('main', { title: 'Retro Game Store', products, user: req.session.user });
 	} catch (error) {
 		next(error);
 	}

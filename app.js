@@ -32,6 +32,7 @@ app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
   next();
 });
+
 // everything in public/ can be accessed by a client directly through the URL, e.g. /stylesheets/style.css
 app.use(express.static('./public'));
 
