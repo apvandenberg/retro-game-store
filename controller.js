@@ -15,6 +15,20 @@ export async function getDatabaseTest(req, res, next) {
 	}
 }
 
+// get products
+export async function getProducts(req, res, next) {
+	try {
+		const [products] = await db.execute(
+			'SELECT * FROM Products'
+		);
+
+		console.log(products);
+		res.send(products);
+	} catch (error) {
+		next(error);
+	}
+}
+
 // example login and session use
 export function postLogin(req, res) {
 	const { username, password } = req.body;
