@@ -3,9 +3,7 @@ import * as controller from './controller.js';
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-	res.render('main', { title: 'Retro Game Store' });
-});
+router.get('/', controller.getProducts);
 
 // database connection example
 router.get('/dbtest', controller.getDatabaseTest);

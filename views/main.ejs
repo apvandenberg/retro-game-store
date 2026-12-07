@@ -13,14 +13,28 @@
 
 <h1>Shop by category</h1>
 
-<% /* %>
-<ul>
-  <% items.forEach(item => { %>
-    <li><%= item %></li>
-  <% }); %>
-</ul>
-<% */ %>
-
+<% if (products.length) { %>
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Description</th>
+        <th>Price</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% products.forEach(product => { %>
+        <tr>
+          <td><%= product.name %></td>
+          <td><%= product.description %></td>
+          <td><%= product.price %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+<% } else { %>
+  <p>No products found.</p>
+<% } %>
 
 <% if (!user) { %>
   <p>Please <a href="/login">log in</a> to add items to your cart.</p>

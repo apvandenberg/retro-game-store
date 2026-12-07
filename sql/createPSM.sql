@@ -8,9 +8,8 @@ create procedure create_employee(
 begin
 	declare emp_count int;
 	start transaction;
-	select count(*) into emp_count from Employee;
-	insert into Employee (id, username, email, password, must_reset)
-				  values (emp_count, username, email, sha256("tempRetro2026!"), true);
+	insert into Employee (username, email, password, must_reset)
+				  values (username, email, sha2("tempRetro2026!", 256), true);
 	commit;
 end //
 
@@ -46,13 +45,11 @@ BEGIN
 		rollback;
 	else
 
-    	select count(*) into product_id from Product;
-		select count(*) into history_id from ProductHistory;
-    	insert into Product values
-    		(product_id, product_name, product_description, product_price, product_stock_threshold, product_initial_stock, product_img, product_category)
+    	insert into Product (name, description, price, stock_threshold, stock, img, discontinued, category) values
+    		(product_name, product_description, product_price, product_stock_threshold, product_initial_stock, product_img, false, product_category)
     	;
-		insert into ProductHistory values
-			(history_id, 'insert', current_timestamp, product_id, null, null, employee_id, null, product_initial_stock, null, product_price)
+		insert into ProductHistory (action, time, product_id, order_id, customer_id, employee_id, old_stock, new_stock, old_price, new_price) values
+			('insert', current_timestamp, product_id, null, null, employee_id, null, product_initial_stock, null, product_price)
 		;
 		select "Product inserted successfully";
 		commit;

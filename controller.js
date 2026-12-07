@@ -19,11 +19,11 @@ export async function getDatabaseTest(req, res, next) {
 export async function getProducts(req, res, next) {
 	try {
 		const [products] = await db.execute(
-			'SELECT * FROM Products'
+			'SELECT * FROM Product'
 		);
 
 		console.log(products);
-		res.send(products);
+		res.render('main', { title: 'Retro Game Store', products });
 	} catch (error) {
 		next(error);
 	}
