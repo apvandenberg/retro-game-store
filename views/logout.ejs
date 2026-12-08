@@ -1,0 +1,18 @@
+<%- include('partials/header', { title: title }); -%>
+
+<% if (user) { %>
+  <h3 class="welcome">Welcome, <%= user.username %>!</h3>
+<% } %>
+<h1>Log out</h1>
+<p>Do you really want to log out?</p>
+
+<form action="/logout" method="POST">
+  <div class="box">
+  <button type="submit">Log out</button>
+  <a href="/">
+    <button type="button" class="secondary">Stay logged in</button>
+  </a>
+  </div>
+</form>
+
+<%- include('partials/footer'); -%>

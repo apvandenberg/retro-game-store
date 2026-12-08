@@ -13,6 +13,9 @@ router.get('/login', (req, res) => {
 	res.render('login', { title: 'Login' });
 });
 router.post('/login', controller.postLogin);
+router.get('/logout', (req, res) => {
+	res.render('logout', { title: 'Logout' });
+});
 router.post('/logout', controller.postLogout);
 
 // url parameter example

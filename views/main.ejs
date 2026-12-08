@@ -8,7 +8,7 @@
 <%- include('partials/header', { title: title }); -%>
 
 <% if (user) { %>
-  <h2>Welcome, <%= user.username %>!</h2>
+  <h2 class="welcome">Welcome, <%= user.username %>!</h2>
 <% } %>
 
 <h1>Shop by category</h1>
@@ -20,6 +20,7 @@
         <th>Product</th>
         <th>Description</th>
         <th>Price</th>
+        <th>In Stock</th>
       </tr>
     </thead>
     <tbody>
@@ -28,6 +29,7 @@
           <td><%= product.name %></td>
           <td><%= product.description %></td>
           <td><%= product.price %></td>
+          <td><%= product.stock %></td>
         </tr>
       <% }); %>
     </tbody>
