@@ -18,13 +18,25 @@ export async function getDatabaseTest(req, res, next) {
 
 // get products
 export async function getProducts(req, res, next) {
-	try {
-		const [products] = await db.execute(
-			'SELECT * FROM Product'
-		);
 
-		console.log(products);
-		res.render('main', { title: 'Retro Game Store', products, user: req.session.user });
+	// selected category on main shopping page dropdown
+	const category = req.body?.category ?? 'All';
+
+	console.log(category);
+
+	try {
+		if (category === 'All') {
+			const [products] = await db.execute(
+				'SELECT * FROM Product'
+			);
+			res.render('main', { title: 'Retro Game Store', products, user: req.session.user, category });
+		} else {
+			const [products] = await db.execute(
+				'SELECT * FROM Product where category = ?', [category]
+			);
+			res.render('main', { title: 'Retro Game Store', products, user: req.session.user, category});
+		}
+
 	} catch (error) {
 		next(error);
 	}

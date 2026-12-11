@@ -1,7 +1,7 @@
 <%- include('partials/header', { title: title }); -%>
 
-<% if (message) { %>
-  <div class="msg error"><%= message %></div>
+<% if (message.length > 0) { %>
+  <div class="msg <%= messageType %> "><%= message %></div>
 <% } %>
 
 <h1>Log in</h1>

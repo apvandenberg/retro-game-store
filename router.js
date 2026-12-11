@@ -4,14 +4,19 @@ import * as controller from './controller.js';
 const router = express.Router();
 
 router.get('/', controller.getProducts);
+router.post('/', controller.getProducts);
 
 // database connection example
 router.get('/dbtest', controller.getDatabaseTest);
 
 // login and session use examples
 router.get('/login', (req, res) => {
-	const [message] = req.flash('error')
-	res.render('login', { title: 'Login', message});
+	const error = req.flash('error');
+	const success = req.flash('success');
+	res.render('login', { 
+		title: 'Login', 
+		message: error || success, 
+		messageType: error ? 'error' : success ? 'ok' : ''});
 });
 router.post('/login', controller.postLogin);
 router.get('/logout', (req, res) => {
