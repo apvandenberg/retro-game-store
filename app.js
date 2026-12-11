@@ -2,6 +2,7 @@ import createError from 'http-errors';
 import express from 'express';
 import session from 'express-session';
 import logger from 'morgan';
+import flash from 'connect-flash';
 
 import router from './router.js';
 import pool from './db.js';
@@ -26,6 +27,7 @@ app.use(session({
     secure: false
   }
 }));
+app.use(flash());
 
 // make logged-in user info available to all templates on each request
 app.use((req, res, next) => {

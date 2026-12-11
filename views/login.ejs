@@ -1,5 +1,9 @@
 <%- include('partials/header', { title: title }); -%>
 
+<% if (message) { %>
+  <div class="msg error"><%= message %></div>
+<% } %>
+
 <h1>Log in</h1>
 
 <form action="/login" method="POST" class="box">

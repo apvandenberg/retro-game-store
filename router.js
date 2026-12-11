@@ -10,7 +10,8 @@ router.get('/dbtest', controller.getDatabaseTest);
 
 // login and session use examples
 router.get('/login', (req, res) => {
-	res.render('login', { title: 'Login' });
+	const [message] = req.flash('error')
+	res.render('login', { title: 'Login', message});
 });
 router.post('/login', controller.postLogin);
 router.get('/logout', (req, res) => {
