@@ -18,6 +18,10 @@ router.get('/logout', (req, res) => {
 });
 router.post('/logout', controller.postLogout);
 
+router.get('/registration', (req, res) => {
+	res.render('registration', { title: 'Register' });
+});
+
 // url parameter example
 router.get('/params/:id', controller.getParameter);
 
