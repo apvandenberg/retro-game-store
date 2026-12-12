@@ -11,9 +11,6 @@
   <div class="msg <%= messageType %> "><%= message %></div>
 <% } %>
 <br>
-<% if (user) { %>
-  <h2 class="welcome">Welcome, <%= user.username %>!</h2>
-<% } %>
 
 <h1>Shop by category</h1>
 
@@ -43,6 +40,9 @@
         <th>Description</th>
         <th>Price</th>
         <th>In Stock</th>
+        <% if (user) { %>
+          <th>Add to cart</th>
+        <% } %>
       </tr>
     </thead>
     <tbody>
@@ -51,8 +51,24 @@
           <td><%= product.name %></td>
           <td><%= product.category %></td>
           <td><%= product.description %></td>
-          <td><%= product.price %></td>
+          <td>$<%= product.price %></td>
           <td><%= product.stock %></td>
+          <% if (user) { %>
+          <td>
+            <form action="/cart/add" method="POST" class="inline">
+            <input type="hidden" name="productId" value="<%= product.id %>">
+            <input
+              type="number"
+              name="quantity"
+              min="1"
+              max="<%= product.stock %>"
+              value="1"
+              required
+            >
+            <button type="submit">Add to cart</button>
+            </form> 
+          </td>
+          <% } %>
         </tr>
       <% }); %>
     </tbody>

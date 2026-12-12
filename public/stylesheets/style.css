@@ -10,7 +10,7 @@ header a { color: #fff; display: inline-block; text-decoration: none; padding: 2
 header .brand { font-weight: 700; font-size: 24px; margin-right: auto; color: var(--soft); padding-left: 16px; }
 header nav { display: flex; flex-wrap: wrap; text-align: right; }
 header nav a:hover { background: #183b5b; }
-main { max-width: 1000px; margin: 0 auto; padding: 16px 24px 48px; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px 24px 48px; }
 h1 { font-size: 24px; margin: 8px 0 16px; }
 h2 { font-size: 19px; margin: 28px 0 8px; }
 h3 { font-size: 16px; margin: 18px 0 6px; }

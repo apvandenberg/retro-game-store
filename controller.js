@@ -89,7 +89,11 @@ export async function registerCustomer(req, res) {
 		[username, password, firstname, lastname, email, address]
 	);
 
-	req.session.user = {username};
+	req.session.user = {
+		username,
+		firstName: firstname,
+		lastName: lastname
+	};
 	req.flash('success', 'Registration successful!');
 	res.redirect('/');
 	return;
@@ -132,7 +136,7 @@ export async function postLogin(req, res) {
 
 	// get hashed password from database
 	const pass = await db.execute(
-		'SELECT password FROM Customer WHERE username = ?',
+		'SELECT password, first_name, last_name FROM Customer WHERE username = ?',
 		[username]
 	);
 	// check that inputted username exists
@@ -147,7 +151,11 @@ export async function postLogin(req, res) {
 	
 	// compare created hash to hash in database
 	if (hash == pass[0][0].password) {
-		req.session.user = { username };
+		req.session.user = {
+			username,
+			firstName: pass[0][0].first_name,
+			lastName: pass[0][0].last_name
+		};
 		res.redirect('/');
 		return;
 	}
