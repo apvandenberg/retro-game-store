@@ -25,8 +25,11 @@ router.get('/logout', (req, res) => {
 router.post('/logout', controller.postLogout);
 
 router.get('/registration', (req, res) => {
-	res.render('registration', { title: 'Register' });
+	const error = req.flash('error');
+	const [formData] = req.flash('registerForm');
+	res.render('registration', { title: 'Register', message: error, formData: formData ?? {}});
 });
+router.post('/registration', controller.registerCustomer);
 
 // url parameter example
 router.get('/params/:id', controller.getParameter);

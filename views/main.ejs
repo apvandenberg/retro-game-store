@@ -7,6 +7,10 @@
 
 <%- include('partials/header', { title: title }); -%>
 
+<% if (message.length > 0) { %>
+  <div class="msg <%= messageType %> "><%= message %></div>
+<% } %>
+<br>
 <% if (user) { %>
   <h2 class="welcome">Welcome, <%= user.username %>!</h2>
 <% } %>
