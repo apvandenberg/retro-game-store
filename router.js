@@ -48,6 +48,16 @@ router.get('/registration', (req, res) => {
 });
 router.post('/registration', controller.registerCustomer);
 
+router.get('/change-password', (req, res) => {
+	const error = req.flash('error');
+	const success = req.flash('success')
+	res.render('change-password', { 
+		title: 'Change password',
+		message: error || success, 
+		messageType: error ? 'error' : success ? 'ok' : ''});
+});
+router.post('/change-password', controller.changePassword);
+
 // url parameter example
 router.get('/params/:id', controller.getParameter);
 

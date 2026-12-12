@@ -95,6 +95,37 @@ export async function registerCustomer(req, res) {
 	return;
 }
 
+export async function changePassword(req, res) {
+	const {password, newpassword, newpasswordconfirm} = req.body;
+	const userpassword = await db.execute(
+		'SELECT password FROM Customer WHERE username = ?', [req.session.user?.username]
+	);
+	var inputtedpassword = crypto.createHash('sha256').update(password).digest('hex');
+	if (inputtedpassword != userpassword[0][0].password) {
+		req.flash('error', 'Incorrect current password.');
+		res.redirect('/change-password');
+		return;
+	}
+	if (newpassword.length < 8) {
+		req.flash('error', 'Your new password must be at least 8 characters long.');
+		res.redirect('/change-password');
+		return;
+	}
+	if (newpassword != newpasswordconfirm) {
+		req.flash('error', 'The new passwords do not match.');
+		res.redirect('/change-password');
+		return;
+	}
+	await db.execute(
+		'UPDATE Customer SET password = sha2(?, 256) WHERE username = ?',
+		[newpassword, req.session.user?.username]
+	);
+
+	req.flash('success', 'Password change successful!');
+	res.redirect('/');
+	return;
+}
+
 // example login and session use
 export async function postLogin(req, res) {
 	const { username, password } = req.body;
