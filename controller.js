@@ -22,6 +22,11 @@ export async function getProducts(req, res, next) {
 	// selected category on main shopping page dropdown
 	const category = req.body?.category ?? 'All';
 
+	const [error] = req.flash('error');
+	const [success] = req.flash('success');
+	const message = error || success || '';
+	const messageType = error ? 'error' : success ? 'ok' : '';
+
 	console.log(category);
 
 	try {
@@ -29,17 +34,65 @@ export async function getProducts(req, res, next) {
 			const [products] = await db.execute(
 				'SELECT * FROM Product'
 			);
-			res.render('main', { title: 'Retro Game Store', products, user: req.session.user, category });
+			res.render('main', { title: 'Retro Game Store', 
+								 products, 
+								 user: req.session.user, 
+								 category, 
+								 message, 
+								 messageType
+							    });
 		} else {
 			const [products] = await db.execute(
 				'SELECT * FROM Product where category = ?', [category]
 			);
-			res.render('main', { title: 'Retro Game Store', products, user: req.session.user, category});
+			res.render('main', { title: 'Retro Game Store', 
+								 products, 
+								 user: req.session.user, 
+								 category, 
+								 message, 
+								 messageType
+							    });
 		}
 
 	} catch (error) {
 		next(error);
 	}
+}
+
+// register user and add their data to Customer table
+export async function registerCustomer(req, res) {
+	const {username, password, passwordconfirm, firstname, lastname, email, address} = req.body;
+
+	const [usernames] = await db.execute(
+		'SELECT * FROM Customer WHERE username = ?', [username]
+	);
+	if (usernames.length > 0) {
+		req.flash('error', 'That username is already taken.');
+		req.flash('registerForm', {username, firstname, lastname, email, address});
+		res.redirect('/registration');
+		return;
+	}
+	if (password.length < 8) {
+		req.flash('error', 'Your password must be at least 8 characters long.');
+		req.flash('registerForm', {username, firstname, lastname, email, address});
+		res.redirect('/registration');
+		return;
+	}
+	if (password != passwordconfirm) {
+		req.flash('error', 'The passwords do not match.');
+		req.flash('registerForm', {username, firstname, lastname, email, address});
+		res.redirect('/registration');
+		return;
+	}
+	await db.execute(
+		'INSERT INTO Customer(username, password, first_name, last_name, email, address) VALUES (?, sha2(?, 256), ?, ?, ?, ?)',
+		[username, password, firstname, lastname, email, address]
+	);
+
+	req.session.user = {username};
+	req.flash('success', 'Registration successful!');
+	res.redirect('/');
+	return;
 }
 
 // example login and session use
@@ -51,7 +104,6 @@ export async function postLogin(req, res) {
 		'SELECT password FROM Customer WHERE username = ?',
 		[username]
 	);
-
 	// check that inputted username exists
 	if (pass[0].length === 0) {
 		req.flash('error', 'Invalid username or password');
@@ -69,7 +121,7 @@ export async function postLogin(req, res) {
 		return;
 	}
 	
-	req.flash('error', 'Invalid username or password');
+	req.flash('error', 'Invalid username or password.');
 	res.redirect('/login');
 	return;
 }
