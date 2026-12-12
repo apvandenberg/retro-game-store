@@ -19,10 +19,27 @@ router.get('/login', (req, res) => {
 		messageType: error ? 'error' : success ? 'ok' : ''});
 });
 router.post('/login', controller.postLogin);
+
 router.get('/logout', (req, res) => {
-	res.render('logout', { title: 'Logout' });
+	const error = req.flash('error');
+	const success = req.flash('success');
+	res.render('logout', {
+		title: 'Logout',
+		message: error || success, 
+		messageType: error ? 'error' : success ? 'ok' : ''});
 });
 router.post('/logout', controller.postLogout);
+
+// Employee login page routing
+router.get('/employee-login', (req, res) => {
+	const error = req.flash('error');
+	const success = req.flash('success');
+	res.render('employee-login', { 
+		title: 'Employee Login', 
+		message: error || success, 
+		messageType: error ? 'error' : success ? 'ok' : ''});
+});
+router.post('/employee-login', controller.postEmployeeLogin);
 
 router.get('/registration', (req, res) => {
 	res.render('registration', { title: 'Register' });

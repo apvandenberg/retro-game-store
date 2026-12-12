@@ -1,0 +1,18 @@
+<%- include('partials/header', { title: title }); -%>
+
+<% if (message.length > 0) { %>
+  <div class="msg <%= messageType %> "><%= message %></div>
+<% } %>
+
+<h1>Employee Log in</h1>
+
+<form action="/employee-login" method="POST" class="box">
+  <label for="username">Username:</label>
+  <input type="text" id="username" name="username" required>
+  <label for="password">Password:</label>
+  <input type="password" id="password" name="password" required>
+  <br>
+  <button type="submit">Log in</button>
+</form>
+
+<%- include('partials/footer'); -%>

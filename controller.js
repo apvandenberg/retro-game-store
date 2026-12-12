@@ -81,10 +81,54 @@ export function postLogout(req, res, next) {
 			next(error);
 			return;
 		}
-
 		res.clearCookie('connect.sid');
+		req.flash('success', 'Successfully logged out!');
 		res.redirect('/login');
 	});
+}
+
+export async function postEmployeeLogin(req, res) {
+	const { username, password } = req.body;
+
+	// get hashed password from database
+	const pass = await db.execute(
+		'SELECT password FROM Employee WHERE username = ?',
+		[username]
+	);
+
+	// check that inputted username exists
+	if (pass[0].length === 0) {
+		req.flash('error', 'Invalid username or password');
+		res.redirect('/employee-login');
+		return;
+	}
+
+	// hash inputted password
+	var hash = crypto.createHash('sha256').update(password).digest('hex');
+	
+	// compare created hash to hash in database
+	if (hash == pass[0][0].password) {
+		req.session.user = { username };
+
+		// Get if the employee needs to change their password
+		const needsChange = await db.execute(
+			'SELECT must_reset FROM Employee WHERE username = ?',
+			[username]
+		);
+		console.log(needsChange);
+		if (needsChange[0][0]['must_reset']) {
+			// TODO: Redirect to emp pass change
+			console.log("Must change password!");
+		} else {
+			res.redirect('/');
+		}
+
+		return;
+	}
+	
+	req.flash('error', 'Invalid username or password');
+	res.redirect('/employee-login');
+	return;
 }
 
 // parameter route example

@@ -1,0 +1,60 @@
+<% /* %>
+  First page shown when the user visits the site. 
+  Allows the user to browse the products by category.
+  The user should only be able to add the products to cart if they are logged in.
+  If not logged in, the user should be prompted to log in or register.
+<% */ %>
+
+<%- include('partials/header', { title: title }); -%>
+
+<% if (user) { %>
+  <h2 class="welcome">Welcome, <%= user.username %>!</h2>
+<% } %>
+
+<h1>Shop by category</h1>
+
+<form action="/" method="post">
+<label for="category">Category</label>
+<select id="category" name="category"> 
+  <option value="All" <%= category === 'All' ? 'selected' : '' %>>All</option>
+  <option value="Accessories" <%= category === 'Accessories' ? 'selected' : '' %>>Accessories</option>
+  <option value="Consoles" <%= category === 'Consoles' ? 'selected' : '' %>>Consoles</option>
+  <option value="Extras" <%= category === 'Extras' ? 'selected' : '' %>>Extras</option>
+  <option value="Games" <%= category === 'Games' ? 'selected' : '' %>>Games</option>
+</select>
+<button type="submit">Show Products</button>
+</form>
+
+
+<% if (!user) { %>
+  <p><a href="/login">Log in</a> to add products to your cart.</p>
+<% } %>
+
+<% if (products.length) { %>
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Price</th>
+        <th>In Stock</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% products.forEach(product => { %>
+        <tr>
+          <td><%= product.name %></td>
+          <td><%= product.category %></td>
+          <td><%= product.description %></td>
+          <td><%= product.price %></td>
+          <td><%= product.stock %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+<% } else { %>
+  <p>No products found.</p>
+<% } %>
+
+<%- include('partials/footer'); -%>
