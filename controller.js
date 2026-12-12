@@ -32,7 +32,7 @@ export async function getProducts(req, res, next) {
 	try {
 		if (category === 'All') {
 			const [products] = await db.execute(
-				'SELECT * FROM Product AND discontinued = false'
+				'SELECT * FROM Product where discontinued = false'
 			);
 			res.render('main', { title: 'Retro Game Store', 
 								 products, 
