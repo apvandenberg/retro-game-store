@@ -32,7 +32,7 @@ export async function getProducts(req, res, next) {
 	try {
 		if (category === 'All') {
 			const [products] = await db.execute(
-				'SELECT * FROM Product'
+				'SELECT * FROM Product AND discontinued = false'
 			);
 			res.render('main', { title: 'Retro Game Store', 
 								 products, 
@@ -43,7 +43,7 @@ export async function getProducts(req, res, next) {
 							    });
 		} else {
 			const [products] = await db.execute(
-				'SELECT * FROM Product where category = ?', [category]
+				'SELECT * FROM Product where category = ? AND discontinued = false', [category]
 			);
 			res.render('main', { title: 'Retro Game Store', 
 								 products, 
