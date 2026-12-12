@@ -153,26 +153,30 @@ export async function postLogin(req, res) {
 	if (hash == pass[0][0].password) {
 		req.session.user = {
 			username,
+			// define first and last name within req.session.user for use in welcome message
 			firstName: pass[0][0].first_name,
 			lastName: pass[0][0].last_name
 		};
+		// redirect to main page on successful login
 		res.redirect('/');
 		return;
 	}
-	
+	// redirect to login on wrong password
 	req.flash('error', 'Invalid username or password.');
 	res.redirect('/login');
 	return;
 }
 
-// logout example
+// logout
 export function postLogout(req, res, next) {
-	req.session.regenerate((error) => {
+	// destory session
+	req.session.destroy((error) => {
 		if (error) {
 			next(error);
 			return;
 		}
-		
+		// generate new session so that message can show
+		req.sessionStore.generate(req);
 		req.flash('success', 'Successfully logged out!');
 		res.redirect('/login');
 		return;
