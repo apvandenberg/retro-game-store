@@ -128,15 +128,17 @@ export async function postLogin(req, res) {
 
 // logout example
 export function postLogout(req, res, next) {
-	req.session.destroy((error) => {
+	req.session.regenerate((error) => {
 		if (error) {
 			next(error);
 			return;
 		}
-		res.clearCookie('connect.sid');
+		
 		req.flash('success', 'Successfully logged out!');
 		res.redirect('/login');
+		return;
 	});
+	
 }
 
 export async function postEmployeeLogin(req, res) {

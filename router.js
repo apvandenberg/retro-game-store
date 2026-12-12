@@ -11,11 +11,11 @@ router.get('/dbtest', controller.getDatabaseTest);
 
 // login and session use examples
 router.get('/login', (req, res) => {
-	const error = req.flash('error');
-	const success = req.flash('success');
+	const [error] = req.flash('error');
+	const [success] = req.flash('success');
 	res.render('login', { 
 		title: 'Login', 
-		message: error || success, 
+		message: error || success || '', 
 		messageType: error ? 'error' : success ? 'ok' : ''});
 });
 router.post('/login', controller.postLogin);
@@ -32,8 +32,8 @@ router.post('/logout', controller.postLogout);
 
 // Employee login page routing
 router.get('/employee-login', (req, res) => {
-	const error = req.flash('error');
-	const success = req.flash('success');
+	const [error] = req.flash('error');
+	const [success] = req.flash('success');
 	res.render('employee-login', { 
 		title: 'Employee Login', 
 		message: error || success, 
