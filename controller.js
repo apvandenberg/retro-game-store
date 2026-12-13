@@ -80,8 +80,20 @@ export async function getCart(req, res, next) {
 			'SELECT * FROM ShoppingCart AS sc JOIN Product as p ON p.id = sc.product_id WHERE sc.customer_id = ?',
 			[customer_id]
 		);
+
+		const [totalRows] = await db.execute(
+		`SELECT COALESCE(SUM(sc.quantity * p.price), 0) AS total
+		FROM ShoppingCart AS sc
+		JOIN Product AS p ON p.id = sc.product_id
+		WHERE sc.customer_id = ?`,
+		[customer_id]
+		);
+
+		const cartTotal = Number(totalRows[0].total);
+
 		res.render('cart', { title: 'Your cart', 
-								cartItems, 
+								cartItems,
+								cartTotal, 
 								user: req.session.user, 
 								message, 
 								messageType
