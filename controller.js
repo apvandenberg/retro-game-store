@@ -224,6 +224,33 @@ export async function changePassword(req, res) {
 	return;
 }
 
+// Changes temp employee password and changes database to say thay do not need to change it again.
+export async function setEmployeePassword(req, res) {
+	const {newpassword, newpasswordconfirm} = req.body;
+	if (newpassword.length < 8) {
+		req.flash('error', 'Your new password must be at least 8 characters long.');
+		res.redirect('/employee-new-password');
+		return;
+	}
+	if (newpassword != newpasswordconfirm) {
+		req.flash('error', 'The new passwords do not match.');
+		res.redirect('/employee-new-password');
+		return;
+	}
+	await db.execute(
+		'UPDATE Employee SET password = sha2(?, 256) WHERE username = ?',
+		[newpassword, req.session.user?.username]
+	);
+	await db.execute(
+		"UPDATE Employee SET must_reset = false WHERE username = ?",
+		[req.session.user?.username]
+	);
+
+	req.flash('success', 'Password change successful!');
+	res.redirect('/');
+	return;
+}
+
 // example login and session use
 export async function postLogin(req, res) {
 	const { username, password } = req.body;
@@ -299,7 +326,9 @@ export async function postEmployeeLogin(req, res) {
 	
 	// compare created hash to hash in database
 	if (hash == pass[0][0].password) {
-		req.session.user = { username };
+		req.session.user = { 
+			username
+		};
 
 		// Get if the employee needs to change their password
 		const needsChange = await db.execute(
@@ -308,8 +337,7 @@ export async function postEmployeeLogin(req, res) {
 		);
 		console.log(needsChange);
 		if (needsChange[0][0]['must_reset']) {
-			// TODO: Redirect to emp pass change
-			console.log("Must change password!");
+			res.redirect('/employee-new-password');
 		} else {
 			res.redirect('/');
 		}

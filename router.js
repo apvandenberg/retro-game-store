@@ -36,7 +36,7 @@ router.get('/employee-login', (req, res) => {
 	const [success] = req.flash('success');
 	res.render('employee-login', { 
 		title: 'Employee Login', 
-		message: error || success, 
+		message: error || success || '', 
 		messageType: error ? 'error' : success ? 'ok' : ''});
 });
 router.post('/employee-login', controller.postEmployeeLogin);
@@ -57,6 +57,16 @@ router.get('/change-password', (req, res) => {
 		messageType: error ? 'error' : success ? 'ok' : ''});
 });
 router.post('/change-password', controller.changePassword);
+
+router.get('/employee-new-password', (req, res) => {
+	const error = req.flash('error');
+	const success = req.flash('success')
+	res.render('employee-new-password', { 
+		title: 'Employee new password',
+		message: error || success, 
+		messageType: error ? 'error' : success ? 'ok' : ''});
+});
+router.post('/employee-new-password', controller.setEmployeePassword);
 
 router.post('/cart/add', controller.addToCart);
 

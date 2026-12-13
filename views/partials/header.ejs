@@ -29,5 +29,9 @@
     </header>
     <main>
       <% if (user) { %>
-        <h3 class="welcome">Welcome, <%= user.firstName %> <%= user.lastName %>!</h2>
+        <% if (user.firstName) { %>
+          <h3 class="welcome">Welcome, <%= user.firstName %> <%= user.lastName %>!</h2>
+        <% } else { %>
+          <h3 class="welcome">Welcome, <%= user.username %>!</h2>
+        <% } %>
       <% } %>
