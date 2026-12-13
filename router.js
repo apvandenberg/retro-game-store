@@ -59,6 +59,8 @@ router.get('/change-password', (req, res) => {
 router.post('/change-password', controller.changePassword);
 
 router.post('/cart/add', controller.addToCart);
+router.post('/cart/modify', controller.modifyCart);
+router.post('/cart/delete', controller.deleteFromCart);
 
 router.get('/cart', controller.getCart);
 

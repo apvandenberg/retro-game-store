@@ -42,6 +42,7 @@
           <td>
             <form action="/cart/delete" method="POST" class="inline">
             <input type="hidden" name="productId" value="<%= item.id %>">
+            <input type="hidden" name="productName" value="<%= item.name %>">
             <button type="submit" class="secondary">Remove from Cart</button>
             </form> 
           </td>
@@ -50,7 +51,7 @@
     </tbody>
   </table>
 <% } else { %>
-  <p>No products found.</p>
+  <p>There are no items in your cart. Get shopping <a href="/">here!</a></p>
 <% } %>
 
 <%- include('partials/footer'); -%>
