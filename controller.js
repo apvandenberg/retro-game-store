@@ -101,8 +101,20 @@ export async function getCart(req, res, next) {
 			'SELECT * FROM ShoppingCart AS sc JOIN Product as p ON p.id = sc.product_id WHERE sc.customer_id = ?',
 			[customer_id]
 		);
+
+		const [totalRows] = await db.execute(
+		`SELECT COALESCE(SUM(sc.quantity * p.price), 0) AS total
+		FROM ShoppingCart AS sc
+		JOIN Product AS p ON p.id = sc.product_id
+		WHERE sc.customer_id = ?`,
+		[customer_id]
+		);
+
+		const cartTotal = Number(totalRows[0].total);
+
 		res.render('cart', { title: 'Your cart', 
-								cartItems, 
+								cartItems,
+								cartTotal, 
 								user: req.session.user, 
 								message, 
 								messageType
@@ -164,11 +176,62 @@ export async function addToCart(req, res, next) {
 }
 
 export async function modifyCart(req, res, next) {
+	const product_id = Number(req.body.productId);
+	const product_name = req.body.productName;
+	const username = req.session.user?.username;
+	const newquantity = req.body.quantity;
 
+	try {
+	const [customer_rows] = await db.execute(
+		'SELECT id FROM Customer WHERE username = ?',
+		[username]
+	);
+	if (customer_rows.length === 0) {
+		req.flash('error', 'Make sure you are logged in before adding products to cart.');
+		return res.redirect('/');
+	}
+	const customer_id = customer_rows[0].id;
+
+	await db.execute(
+		'UPDATE ShoppingCart SET quantity = ? WHERE customer_id = ? AND product_id = ?',
+		[newquantity, customer_id, product_id]
+	);
+
+	req.flash('success', 'Quantity of ' + product_name + ' changed to ' + newquantity + '.');
+	return res.redirect('/cart');
+
+	} catch (error) {
+		next(error);
+	}
 }
 
 export async function deleteFromCart(req, res, next) {
+	const product_id = Number(req.body.productId);
+	const product_name = req.body.productName;
+	const username = req.session.user?.username;
 
+	try {
+	const [customer_rows] = await db.execute(
+		'SELECT id FROM Customer WHERE username = ?',
+		[username]
+	);
+	if (customer_rows.length === 0) {
+		req.flash('error', 'Make sure you are logged in before adding products to cart.');
+		return res.redirect('/');
+	}
+	const customer_id = customer_rows[0].id;
+
+	await db.execute(
+		'DELETE FROM ShoppingCart WHERE customer_id = ? AND product_id = ?',
+		[customer_id, product_id]
+	);
+
+	req.flash('success', product_name + ' removed from cart.');
+	return res.redirect('/cart');
+
+	} catch (error) {
+		next(error);
+	}
 }
 
 // register user and add their data to Customer table

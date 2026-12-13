@@ -136,8 +136,8 @@ begin
     set p_order_id = null;
     set p_out_of_stock_product = null;
     start transaction;
-    insert into Orders (customer_id, time, total)
-    values (p_customer_id, now(), 0);
+    insert into Orders (customer_id, time, total, status)
+    values (p_customer_id, now(), 0, 'Processing');
     set p_order_id = last_insert_id();
     open cart_cursor;
     cart_loop: loop
@@ -156,6 +156,7 @@ begin
         if v_stock < v_quantity or v_discontinued = true then
             set p_out_of_stock_product = v_product_id;
             close cart_cursor;
+        	select "Error: product out of stock";
             rollback;
             set p_order_id = null;
             leave checkout_block;
