@@ -6,9 +6,15 @@
 <form action="/logout" method="POST" class="box">
   <div class="box">
   <button type="submit">Log out</button>
-  <a href="/">
-    <button type="button" class="secondary">Stay logged in</button>
-  </a>
+  <% if (user.firstName) { %>
+    <a href="/">
+      <button type="button" class="secondary">Stay logged in</button>
+    </a>
+  <% } else { %>
+    <a href="/employee-main">
+      <button type="button" class="secondary">Stay logged in</button>
+    </a>
+  <% } %>
   </div>
 </form>
 

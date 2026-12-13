@@ -12,7 +12,6 @@
           <th>ID</th>
           <th>Product</th>
           <th>Category</th>
-          <th>Description</th>
           <th>Price</th>
           <th>Stock</th>
           <th>Threshold</th>
@@ -26,9 +25,8 @@
             <td><%= product.id %></td>
             <td><%= product.name %></td>
             <td><%= product.category %></td>
-            <td><%= product.description %></td>
             <td><%= product.price %></td>
-            <td><%= product.stock %></td>
+            <td><%= product.stock %>  <p style="display: inline; color: red; font-size: small"><%= (product.stock < product.stock_threshold) ? 'low' : '' %></p></td>
             <td><%= product.stock_threshold %></td>
             <td><%= product.discontinued ? 'discontinued' : 'active' %></td>
           </tr>
