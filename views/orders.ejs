@@ -1,0 +1,42 @@
+<%- include('partials/header', { title: title }); -%>
+
+<% if (message.length > 0) { %>
+  <div class="msg <%= messageType %> "><%= message %></div>
+<% } %>
+<br>
+
+<h1>My orders</h1>
+
+<% if (orders.length) { %>
+  <% orders.forEach(order => { %>
+    <details class="order">
+      <summary>
+        Order #<%= order.id %> · <%= String(order.time).slice(0, -33) %> · <%= order.status %> · $<%= Number(order.total).toFixed(2) %>
+      </summary>
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price (at order time)</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% order.items.forEach(item => { %>
+            <tr>
+              <td><%= item.name %></td>
+              <td><%= Number(item.price).toFixed(2) %></td>
+              <td><%= item.quantity %></td>
+              <td>$<%= (Number(item.price) * item.quantity).toFixed(2) %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </details> 
+  <% }); %>
+<% } else { %>
+  <p>You haven't made any orders... yet. Get shopping <a href="/">here!</a></p>
+<% } %>
+
+<%- include('partials/footer'); -%>

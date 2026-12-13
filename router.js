@@ -74,9 +74,11 @@ router.post('/employee-new-password', controller.setEmployeePassword);
 router.post('/cart/add', controller.addToCart);
 router.post('/cart/modify', controller.modifyCart);
 router.post('/cart/delete', controller.deleteFromCart);
+router.post('/cart/checkout', controller.checkoutCart);
 
 router.get('/cart', controller.getCart);
 
+router.get('/orders', controller.getOrders);
 // url parameter example
 router.get('/params/:id', controller.getParameter);
 

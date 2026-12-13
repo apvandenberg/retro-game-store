@@ -211,23 +211,115 @@ export async function deleteFromCart(req, res, next) {
 	const username = req.session.user?.username;
 
 	try {
-	const [customer_rows] = await db.execute(
-		'SELECT id FROM Customer WHERE username = ?',
-		[username]
-	);
-	if (customer_rows.length === 0) {
-		req.flash('error', 'Make sure you are logged in before adding products to cart.');
-		return res.redirect('/');
+		const [customer_rows] = await db.execute(
+			'SELECT id FROM Customer WHERE username = ?',
+			[username]
+		);
+		if (customer_rows.length === 0) {
+			req.flash('error', 'Make sure you are logged in before adding products to cart.');
+			return res.redirect('/');
+		}
+		const customer_id = customer_rows[0].id;
+
+		await db.execute(
+			'DELETE FROM ShoppingCart WHERE customer_id = ? AND product_id = ?',
+			[customer_id, product_id]
+		);
+
+		req.flash('success', product_name + ' removed from cart.');
+		return res.redirect('/cart');
+
+	} catch (error) {
+		next(error);
 	}
-	const customer_id = customer_rows[0].id;
+}
 
-	await db.execute(
-		'DELETE FROM ShoppingCart WHERE customer_id = ? AND product_id = ?',
-		[customer_id, product_id]
-	);
+export async function checkoutCart(req, res, next) {
+	const username = req.session.user?.username;
+	const connection = await db.getConnection();
 
-	req.flash('success', product_name + ' removed from cart.');
-	return res.redirect('/cart');
+	try {
+		const [customer_rows] = await db.execute(
+			'SELECT id FROM Customer WHERE username = ?',
+			[username]
+		);
+		if (customer_rows.length === 0) {
+			req.flash('error', 'Make sure you are logged in before adding products to cart.');
+			return res.redirect('/');
+		}
+		const customer_id = customer_rows[0].id;
+
+		await connection.execute(
+			'CALL checkout(?, @p_order_id, @p_out_of_stock_product)',
+			[customer_id]
+		);
+
+		const [rows] = await connection.execute(
+			'SELECT @p_order_id AS orderID, @p_out_of_stock_product AS outOfStockID'
+		);
+
+		const {orderID, outOfStockID} = rows[0];
+
+		if (orderID) {
+			req.flash('success', 'Thank you! Your order number is ' + orderID);
+			return res.redirect('/orders');
+		} else if (outOfStockID) {
+			const [stock_rows] = await db.execute(
+				'SELECT stock, name FROM Product WHERE id = ?',
+				[outOfStockID]
+			);
+			req.flash('error', 'Not enough stock for ' + stock_rows[0].name + ': only ' + stock_rows[0].stock + ' left. Please update or remove item. Nothing was changed, and no order was created.');
+			return res.redirect('/cart');
+		}
+	} catch (error) {
+		next(error);
+	} finally {
+		connection.release();
+	}
+}
+
+export async function getOrders(req, res, next) {
+	const username = req.session.user?.username;
+
+	const [error] = req.flash('error');
+	const [success] = req.flash('success');
+	const message = error || success || '';
+	const messageType = error ? 'error' : success ? 'ok' : '';
+	try {
+		const [customer_rows] = await db.execute(
+			'SELECT id FROM Customer WHERE username = ?',
+			[username]
+		);
+		if (customer_rows.length === 0) {
+			req.flash('error', 'Make sure you are logged in before adding products to cart.');
+			return res.redirect('/');
+		}
+		const customer_id = customer_rows[0].id;
+
+		const [orders] = await db.execute(
+			'SELECT * FROM Orders where customer_id = ? ORDER BY time DESC',
+			[customer_id]
+		);
+
+		const [orderItems] = await db.execute(
+			'SELECT oi.*, p.name FROM OrderItems AS oi JOIN Orders AS o ON o.id = oi.order_id JOIN Product AS p ON p.id = oi.product_id WHERE customer_id = ? ORDER BY oi.order_id, p.name',
+			[customer_id]
+		);
+		
+		// map orders to their respective items
+		// this code block was generated using GitHub Copilot
+		const ordersWithItems = orders.map(order => ({
+		...order,
+		items: orderItems.filter(item => item.order_id === order.id)
+		}));
+
+		res.render('orders', { 
+								title: 'Orders', 
+								orders: ordersWithItems, 
+								user: req.session.user, 
+								message, 
+								messageType
+							});
 
 	} catch (error) {
 		next(error);
