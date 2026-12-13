@@ -40,6 +40,7 @@ app.use((req, res, next) => {
 app.use(express.static('./public'));
 
 // make current count of items in cart available to header nav
+// this code block was generated using GitHub Copilot
 app.use(async (req, res, next) => {
   const username = req.session.user?.username;
   if (!username) return next();

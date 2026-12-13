@@ -59,6 +59,39 @@ export async function getProducts(req, res, next) {
 	}
 }
 
+export async function getCart(req, res, next) {
+
+	const username = req.session.user?.username;
+
+	const [error] = req.flash('error');
+	const [success] = req.flash('success');
+	const message = error || success || '';
+	const messageType = error ? 'error' : success ? 'ok' : '';
+
+	const [customer_rows] = await db.execute(
+		'SELECT id FROM Customer WHERE username = ?',
+		[username]
+	);
+	const customer_id = customer_rows[0].id;
+
+	try {
+
+		const [cartItems] = await db.execute(
+			'SELECT * FROM ShoppingCart AS sc JOIN Product as p ON p.id = sc.product_id WHERE sc.customer_id = ?',
+			[customer_id]
+		);
+		res.render('cart', { title: 'Your cart', 
+								cartItems, 
+								user: req.session.user, 
+								message, 
+								messageType
+							});
+
+	} catch (error) {
+		next(error);
+	}
+}
+
 // add product to user's cart
 export async function addToCart(req, res, next) {
 	const username = req.session.user?.username;
@@ -107,6 +140,14 @@ export async function addToCart(req, res, next) {
 	} catch (error) {
 		next(error);
 	}
+}
+
+export async function modifyCart(req, res, next) {
+
+}
+
+export async function deleteFromCart(req, res, next) {
+
 }
 
 // register user and add their data to Customer table

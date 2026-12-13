@@ -1,5 +1,56 @@
 <%- include('partials/header', { title: title }); -%>
 
+<% if (message.length > 0) { %>
+  <div class="msg <%= messageType %> "><%= message %></div>
+<% } %>
+<br>
 
+<h1>Your shopping cart</h1>
+
+<% if (cartItems.length) { %>
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Subtotal</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% cartItems.forEach(item => { %>
+        <tr>
+          <td><%= item.name %></td>
+          <td><%= item.price %></td>
+          <td>
+            <form action="/cart/modify" method="POST" class="inline">
+            <input type="hidden" name="productId" value="<%= item.id %>">
+            <input type="hidden" name="productName" value="<%= item.name %>">
+            <input
+              type="number"
+              name="quantity"
+              min="1"
+              max="<%= item.stock %>"
+              value="<%= item.quantity%>"
+              required
+            >
+            <button type="submit">Update</button>
+            </form> 
+          </td>
+          <td>$<%= (Number(item.price) * item.quantity).toFixed(2) %></td>
+          <td>
+            <form action="/cart/delete" method="POST" class="inline">
+            <input type="hidden" name="productId" value="<%= item.id %>">
+            <button type="submit" class="secondary">Remove from Cart</button>
+            </form> 
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+<% } else { %>
+  <p>No products found.</p>
+<% } %>
 
 <%- include('partials/footer'); -%>

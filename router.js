@@ -60,6 +60,8 @@ router.post('/change-password', controller.changePassword);
 
 router.post('/cart/add', controller.addToCart);
 
+router.get('/cart', controller.getCart);
+
 // url parameter example
 router.get('/params/:id', controller.getParameter);
 
