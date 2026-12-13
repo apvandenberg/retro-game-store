@@ -59,6 +59,56 @@ export async function getProducts(req, res, next) {
 	}
 }
 
+// add product to user's cart
+export async function addToCart(req, res, next) {
+	const username = req.session.user?.username;
+	const product_id = Number(req.body.productId);
+	const quantity = Number(req.body.quantity);
+	const product_name = req.body.productName;
+
+	try {
+		const [customer_rows] = await db.execute(
+			'SELECT id FROM Customer WHERE username = ?',
+			[username]
+		);
+		if (customer_rows.length === 0) {
+			req.flash('error', 'Make sure you are logged in before adding products to cart.');
+			return res.redirect('/');
+		}
+		const customer_id = customer_rows[0].id;
+
+		const [product_rows] = await db.execute(
+			'SELECT stock FROM Product WHERE id = ? AND discontinued = false',
+			[product_id]
+		);
+		console.log(product_rows);
+		const product_stock = product_rows[0].stock;
+
+		const [cart_rows] = await db.execute(
+			'SELECT quantity FROM ShoppingCart WHERE customer_id = ? AND product_id = ?',
+			[customer_id, product_id]
+		);
+		const cart_quantity = cart_rows[0]?.quantity;
+
+		const alreadyInCart = cart_quantity ?? 0;
+		if (alreadyInCart + quantity > product_stock) {
+			req.flash('error', 'You already have some of this item in your cart. The maximum amount you can add to your cart without exceeding our stock is ' + (product_stock - alreadyInCart) +'.');
+			return res.redirect('/');
+		}
+
+		await db.execute(
+			'INSERT INTO ShoppingCart VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE quantity = quantity + ?',
+			[customer_id, product_id, quantity, quantity]
+		)
+
+		req.flash('success', quantity + ' × ' + product_name + ' added to cart.');
+		return res.redirect('/');
+
+	} catch (error) {
+		next(error);
+	}
+}
+
 // register user and add their data to Customer table
 export async function registerCustomer(req, res) {
 	const {username, password, passwordconfirm, firstname, lastname, email, address} = req.body;
@@ -87,6 +137,9 @@ export async function registerCustomer(req, res) {
 	await db.execute(
 		'INSERT INTO Customer(username, password, first_name, last_name, email, address) VALUES (?, sha2(?, 256), ?, ?, ?, ?)',
 		[username, password, firstname, lastname, email, address]
+	);
+	const id = await db.execute(
+		'SELECT id FROM Customer WHERE username = ?', [username]
 	);
 
 	req.session.user = {
@@ -136,7 +189,7 @@ export async function postLogin(req, res) {
 
 	// get hashed password from database
 	const pass = await db.execute(
-		'SELECT password, first_name, last_name FROM Customer WHERE username = ?',
+		'SELECT password, first_name, last_name, id FROM Customer WHERE username = ?',
 		[username]
 	);
 	// check that inputted username exists

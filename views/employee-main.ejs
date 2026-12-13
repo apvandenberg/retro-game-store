@@ -1,15 +1,5 @@
-<% /* %>
-  First page shown when the user visits the site. 
-  Allows the user to browse the products by category.
-  The user should only be able to add the products to cart if they are logged in.
-  If not logged in, the user should be prompted to log in or register.
-<% */ %>
 
 <%- include('partials/header', { title: title }); -%>
-
-<% if (user) { %>
-  <h2 class="welcome">Welcome, <%= user.username %>!</h2>
-<% } %>
 
 <h1>Shop by category</h1>
 

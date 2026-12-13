@@ -32,11 +32,33 @@ app.use(flash());
 // make logged-in user info available to all templates on each request
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
+  res.locals.cartItemCount = 0;
   next();
 });
 
 // everything in public/ can be accessed by a client directly through the URL, e.g. /stylesheets/style.css
 app.use(express.static('./public'));
+
+// make current count of items in cart available to header nav
+app.use(async (req, res, next) => {
+  const username = req.session.user?.username;
+  if (!username) return next();
+
+  try {
+    const [rows] = await pool.execute(
+      `SELECT COALESCE(SUM(sc.quantity), 0) AS itemCount
+       FROM ShoppingCart sc
+       JOIN Customer c ON c.id = sc.customer_id
+       WHERE c.username = ?`,
+      [username]
+    );
+
+    res.locals.cartItemCount = rows[0].itemCount;
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 // mount router
 app.use('/', router);
@@ -50,7 +72,9 @@ app.use((req, res, next) => {
 app.use((err, req, res, next) => {
   console.error('Error:', err.message);
   res.status(err.status || 500);
-  res.render('error', { error: err });
+  res.render('error', { 
+    error: err
+  });
 });
 
 // start the server

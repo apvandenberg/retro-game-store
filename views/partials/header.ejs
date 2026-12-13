@@ -16,7 +16,11 @@
       <% } else { %>
         <nav>
           <a href="/">Shop</a>
-          <a href="/cart">Cart</a>
+          <a href="/cart">Cart 
+            <% if (cartItemCount > 0) { %>
+            (<%= cartItemCount %>)
+            <% } %>
+          </a>
           <a href="/logout">Log Out</a>
           <a href="/orders">My Orders</a>
           <a href="/change-password">Change Password</a>

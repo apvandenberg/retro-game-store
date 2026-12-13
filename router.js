@@ -58,6 +58,8 @@ router.get('/change-password', (req, res) => {
 });
 router.post('/change-password', controller.changePassword);
 
+router.post('/cart/add', controller.addToCart);
+
 // url parameter example
 router.get('/params/:id', controller.getParameter);
 
