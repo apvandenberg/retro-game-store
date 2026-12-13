@@ -1,12 +1,13 @@
 <%- include('partials/header', { title: title }); -%>
-
+<div  style="display: flex; justify-content: center;">
 <div class="box">
 <h1><%= product.name %></h1>
 
 <img src="/images/products/<%= product.img%>" alt="<%= product.name %>">
-<div style="display: inline;">
+<div>
 <h3>Description:</h3>
 <p><%= product.description %></p>
+<p>Price: $<%= product.price %></p>
 </div>
 <% if (user) { %>
 <% if (product.stock > 0) { %>
@@ -28,6 +29,7 @@
             <% } %>
 <% } %>
 </div> 
+</div>
 
 
 
