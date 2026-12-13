@@ -59,6 +59,30 @@ export async function getProducts(req, res, next) {
 	}
 }
 
+// get products
+export async function getProduct(req, res, next) {
+
+	// selected category on main shopping page dropdown
+	const product_id = req.params.id;
+
+	try {
+			const [products] = await db.execute(
+				'SELECT * FROM Product WHERE id = ?',
+				[product_id]
+			);
+
+			const product = products[0];
+
+			res.render('product', { title: product_id[0].name, 
+								 product, 
+								 user: req.session.user
+							    });
+
+	} catch (error) {
+		next(error);
+	}
+}
+
 export async function employeeGetProducts(req, res, next) {
 	const [error] = req.flash('error');
 	const [success] = req.flash('success');

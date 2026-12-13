@@ -48,13 +48,14 @@
     <tbody>
       <% products.forEach(product => { %>
         <tr>
-          <td><%= product.name %></td>
+          <td><a href="/product/<%= product.id %>"><%= product.name %></a></td>
           <td><%= product.category %></td>
           <td><%= product.description %></td>
           <td>$<%= product.price %></td>
           <td><%= product.stock %></td>
           <% if (user) { %>
           <td>
+            <% if (product.stock > 0) { %>
             <form action="/cart/add" method="POST" class="inline">
             <input type="hidden" name="productId" value="<%= product.id %>">
             <input type="hidden" name="productName" value="<%= product.name %>">
@@ -68,6 +69,9 @@
             >
             <button type="submit">Add to cart</button>
             </form> 
+            <% } else { %>
+              <p class="warn">Out of stock!</p>
+            <% } %>
           </td>
           <% } %>
         </tr>

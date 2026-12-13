@@ -1,5 +1,34 @@
 <%- include('partials/header', { title: title }); -%>
 
+<div class="box">
+<h1><%= product.name %></h1>
+
+<img src="/images/products/<%= product.img%>" alt="<%= product.name %>">
+<div style="display: inline;">
+<h3>Description:</h3>
+<p><%= product.description %></p>
+</div>
+<% if (user) { %>
+<% if (product.stock > 0) { %>
+            <form action="/cart/add" method="POST" class="inline">
+            <input type="hidden" name="productId" value="<%= product.id %>">
+            <input type="hidden" name="productName" value="<%= product.name %>">
+            <input
+              type="number"
+              name="quantity"
+              min="1"
+              max="<%= product.stock %>"
+              value="1"
+              required
+            >
+            <button type="submit">Add to cart</button>
+            </form> 
+            <% } else { %>
+              <p class="warn">Out of stock!</p>
+            <% } %>
+<% } %>
+</div> 
+
 
 
 <%- include('partials/footer'); -%>

@@ -9,6 +9,8 @@ router.post('/', controller.getProducts);
 router.get('/employee-main', controller.employeeGetProducts);
 router.post('/employee-main', controller.employeeGetProducts);
 
+router.get('/product/:id', controller.getProduct);
+
 // database connection example
 router.get('/dbtest', controller.getDatabaseTest);
 
