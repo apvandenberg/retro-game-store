@@ -59,6 +59,27 @@ export async function getProducts(req, res, next) {
 	}
 }
 
+export async function employeeGetProducts(req, res, next) {
+	const [error] = req.flash('error');
+	const [success] = req.flash('success');
+	const message = error || success || '';
+	const messageType = error ? 'error' : success ? 'ok' : '';
+
+	try {
+		const [products] = await db.execute(
+			'SELECT * FROM Product'
+		);
+		res.render('employee-main', { title: 'Retro Game Store', 
+							 products, 
+							 user: req.session.user,
+							 message, 
+							 messageType
+						    });
+	} catch (error) {
+		next(error);
+	}
+}
+
 export async function getCart(req, res, next) {
 
 	const username = req.session.user?.username;
@@ -339,7 +360,7 @@ export async function postEmployeeLogin(req, res) {
 		if (needsChange[0][0]['must_reset']) {
 			res.redirect('/employee-new-password');
 		} else {
-			res.redirect('/');
+			res.redirect('/employee-main');
 		}
 
 		return;

@@ -6,6 +6,9 @@ const router = express.Router();
 router.get('/', controller.getProducts);
 router.post('/', controller.getProducts);
 
+router.get('/employee-main', controller.employeeGetProducts);
+router.post('/employee-main', controller.employeeGetProducts);
+
 // database connection example
 router.get('/dbtest', controller.getDatabaseTest);
 
