@@ -84,6 +84,11 @@ export async function getCart(req, res, next) {
 
 	const username = req.session.user?.username;
 
+	if (!username) {
+		req.flash('error', 'Your session expired. Please log in again.');
+		return res.redirect('/login');
+	}
+
 	const [error] = req.flash('error');
 	const [success] = req.flash('success');
 	const message = error || success || '';
@@ -131,6 +136,11 @@ export async function addToCart(req, res, next) {
 	const product_id = Number(req.body.productId);
 	const quantity = Number(req.body.quantity);
 	const product_name = req.body.productName;
+
+	if (!username) {
+		req.flash('error', 'Your session expired. Please log in again.');
+		return res.redirect('/login');
+	}
 
 	try {
 		const [customer_rows] = await db.execute(
@@ -181,6 +191,11 @@ export async function modifyCart(req, res, next) {
 	const username = req.session.user?.username;
 	const newquantity = req.body.quantity;
 
+	if (!username) {
+		req.flash('error', 'Your session expired. Please log in again.');
+		return res.redirect('/login');
+	}
+
 	try {
 	const [customer_rows] = await db.execute(
 		'SELECT id FROM Customer WHERE username = ?',
@@ -210,6 +225,11 @@ export async function deleteFromCart(req, res, next) {
 	const product_name = req.body.productName;
 	const username = req.session.user?.username;
 
+	if (!username) {
+		req.flash('error', 'Your session expired. Please log in again.');
+		return res.redirect('/login');
+	}
+
 	try {
 		const [customer_rows] = await db.execute(
 			'SELECT id FROM Customer WHERE username = ?',
@@ -236,6 +256,12 @@ export async function deleteFromCart(req, res, next) {
 
 export async function checkoutCart(req, res, next) {
 	const username = req.session.user?.username;
+
+	if (!username) {
+		req.flash('error', 'Your session expired. Please log in again.');
+		return res.redirect('/login');
+	}
+
 	const connection = await db.getConnection();
 
 	try {
@@ -243,10 +269,6 @@ export async function checkoutCart(req, res, next) {
 			'SELECT id FROM Customer WHERE username = ?',
 			[username]
 		);
-		if (customer_rows.length === 0) {
-			req.flash('error', 'Make sure you are logged in before adding products to cart.');
-			return res.redirect('/');
-		}
 		const customer_id = customer_rows[0].id;
 
 		await connection.execute(
@@ -281,6 +303,11 @@ export async function checkoutCart(req, res, next) {
 export async function getOrders(req, res, next) {
 	const username = req.session.user?.username;
 
+	if (!username) {
+		req.flash('error', 'Your session expired. Please log in again.');
+		return res.redirect('/login');
+	}
+
 	const [error] = req.flash('error');
 	const [success] = req.flash('success');
 	const message = error || success || '';
@@ -291,7 +318,7 @@ export async function getOrders(req, res, next) {
 			[username]
 		);
 		if (customer_rows.length === 0) {
-			req.flash('error', 'Make sure you are logged in before adding products to cart.');
+			req.flash('error', 'Make sure you are logged in before viewing orders');
 			return res.redirect('/');
 		}
 		const customer_id = customer_rows[0].id;
