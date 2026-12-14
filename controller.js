@@ -158,7 +158,7 @@ export async function employeeChangeStock(req, res, next) {
 		"CALL log_product_update(?, ?, ?, ?, ?, ?, ?, ?, ?)",
 		['update', selectedProductId, null, null, employeeId[0][0].id, oldStock[0][0].stock, newStock, null, null]
 	);
-	req.flash('success', 'Price updated!');
+	req.flash('success', 'Stock updated!');
 	return res.redirect('/employee-main');
 }
 
@@ -531,7 +531,7 @@ export async function setEmployeePassword(req, res) {
 	);
 
 	req.flash('success', 'Password change successful!');
-	res.redirect('/');
+	res.redirect('/employee-main');
 	return;
 }
 

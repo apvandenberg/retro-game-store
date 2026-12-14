@@ -46,6 +46,7 @@
         <label for="new-price">New price ($)</label>
         <input id="new-price" name="newPrice" type="number" step="0.01" min="0" value="<%= selectedProduct.price %>">
         <input type="hidden" name="selectedProduct" value="<%= selectedProduct.id %>">
+        <br>
         <button type="submit">Save price</button>
       </form>
       <form action="/employee-change-stock" method="POST" class="box" style="flex: 1;">
@@ -53,6 +54,7 @@
         <label for="new-stock">New stock quantity (now <%= selectedProduct.stock %>)</label>
         <input id="new-stock" name="newStock" type="number" min="0" value="<%= selectedProduct.stock %>">
         <input type="hidden" name="selectedProduct" value="<%= selectedProduct.id %>">
+        <br>
         <button type="submit">Save stock</button>
       </form>
     </div>

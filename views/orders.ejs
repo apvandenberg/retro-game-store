@@ -26,7 +26,7 @@
           <% order.items.forEach(item => { %>
             <tr>
               <td><%= item.name %></td>
-              <td><%= Number(item.price).toFixed(2) %></td>
+              <td>$<%= Number(item.price).toFixed(2) %></td>
               <td><%= item.quantity %></td>
               <td>$<%= (Number(item.price) * item.quantity).toFixed(2) %></td>
             </tr>

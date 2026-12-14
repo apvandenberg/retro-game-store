@@ -4,7 +4,7 @@
 <p>Do you really want to log out?</p>
 
 <form action="/logout" method="POST" class="box">
-  <div class="box">
+
   <button type="submit">Log out</button>
   <% if (user.firstName) { %>
     <a href="/">
@@ -15,7 +15,7 @@
       <button type="button" class="secondary">Stay logged in</button>
     </a>
   <% } %>
-  </div>
+
 </form>
 
 <%- include('partials/footer'); -%>
