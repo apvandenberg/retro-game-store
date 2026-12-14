@@ -4,6 +4,9 @@
 <% if (!user) { %>
   <p><a href="/login">Log in</a> to add products to your cart.</p>
 <% } else { %>
+  <% if (message.length > 0) { %>
+    <div class="msg <%= messageType %> "><%= message %></div>
+  <% } %>
   <h1>Employee main page</h1>
   <% if (products.length) { %>
     <table>
@@ -29,6 +32,79 @@
             <td><%= product.stock %>  <p style="display: inline; color: red; font-size: small"><%= (product.stock < product.stock_threshold) ? 'low' : '' %></p></td>
             <td><%= product.stock_threshold %></td>
             <td><%= product.discontinued ? 'discontinued' : 'active' %></td>
+            <td><form action="/employee-main" method="POST"><input type="hidden" name="selectedId" value="<%= product.id %>"><button type="submit">Select</button></form></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <br>
+    <% const selectedProduct = products.find(product => product.id == selectedProductId); %>
+    <h1><%= selectedProduct.name %> (product <%= selectedProduct.id %>)</h1>
+    <div style="display: flex; gap: 1em;">
+      <form action="/employee-change-price" method="POST" class="box" style="flex: 1;">
+        <h2>Change price</h2>
+        <label for="new-price">New price ($)</label>
+        <input id="new-price" name="newPrice" type="number" step="0.01" min="0" value="<%= selectedProduct.price %>">
+        <input type="hidden" name="selectedProduct" value="<%= selectedProduct.id %>">
+        <button type="submit">Save price</button>
+      </form>
+      <form action="/employee-change-stock" method="POST" class="box" style="flex: 1;">
+        <h2>Restock</h2>
+        <label for="new-stock">New stock quantity (now <%= selectedProduct.stock %>)</label>
+        <input id="new-stock" name="newStock" type="number" min="0" value="<%= selectedProduct.stock %>">
+        <input type="hidden" name="selectedProduct" value="<%= selectedProduct.id %>">
+        <button type="submit">Save stock</button>
+      </form>
+    </div>
+    <h2>Stock history</h2>
+    <table>
+      <thead>
+        <tr>
+          <td>When</td>
+          <td>Action</td>
+          <td>Old stock</td>
+          <td>New stock</td>
+          <td>Change</td>
+          <td>By</td>
+          <td>Order</td>
+        </tr>
+      </thead>
+      <tbody>
+        <% stockHistory.forEach(log => { %>
+          <tr>
+            <td><%= log.time %></td>
+            <td><%= log.action %></td>
+            <td><%= log.old_stock %></td>
+            <td><%= log.new_stock %></td>
+            <td><%= log.new_stock - log.old_stock %></td>
+            <td><%= log.customer_username ?? log.employee_username %> (<%= log.customer_id != null ? 'customer' : 'employee' %>)</td>
+            <td><%= log.order_id %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <h2>Stock history</h2>
+    <table>
+      <thead>
+        <tr>
+          <td>When</td>
+          <td>Action</td>
+          <td>Old price</td>
+          <td>New price</td>
+          <td>Change</td>
+          <td>By</td>
+        </tr>
+      </thead>
+      <tbody>
+        <% priceHistory.forEach(log => { %>
+          <tr>
+            <td><%= log.time %></td>
+            <td><%= log.action %></td>
+            <td><%= log.old_price %></td>
+            <td><%= log.new_price %></td>
+            <td><%= (log.new_price - log.old_price) >= 0 ? '+' : '-' %><%= Math.round((Math.abs(log.new_price - log.old_price) / log.old_price) * 1000) / 10 %>%</td>
+            <td><%= log.username %></td>
+            <td><%= log.order_id %></td>
           </tr>
         <% }); %>
       </tbody>

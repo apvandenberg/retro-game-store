@@ -9,7 +9,6 @@ export async function getDatabaseTest(req, res, next) {
 			[4]
 		);
 
-		console.log(rows);
 		res.send(`Username: ${rows[0].username}`);
 	} catch (error) {
 		next(error);
@@ -26,8 +25,6 @@ export async function getProducts(req, res, next) {
 	const [success] = req.flash('success');
 	const message = error || success || '';
 	const messageType = error ? 'error' : success ? 'ok' : '';
-
-	console.log(category);
 
 	try {
 		if (category === 'All') {
@@ -93,8 +90,23 @@ export async function employeeGetProducts(req, res, next) {
 		const [products] = await db.execute(
 			'SELECT * FROM Product'
 		);
+
+		const selectedProductId = req.body?.selectedId ?? products[0].id;
+
+		const [stockHistory] = await db.execute(
+			'SELECT *, c.username AS customer_username, e.username AS employee_username FROM ProductHistory AS ph LEFT JOIN Employee AS e ON ph.employee_id = e.id LEFT JOIN Customer AS c ON ph.customer_id = c.id WHERE product_id = ? AND (old_stock IS NOT NULL OR new_stock IS NOT NULL)',
+			[selectedProductId]
+		);
+		const [priceHistory] = await db.execute(
+			'SELECT * FROM ProductHistory AS ph LEFT JOIN Employee AS e ON ph.employee_id = e.id WHERE product_id = ? AND (old_price IS NOT NULL OR new_price IS NOT NULL)',
+			[selectedProductId]
+		);
+
 		res.render('employee-main', { title: 'Retro Game Store', 
 							 products, 
+							 selectedProductId,
+							 stockHistory,
+							 priceHistory,
 							 user: req.session.user,
 							 message, 
 							 messageType
@@ -102,6 +114,52 @@ export async function employeeGetProducts(req, res, next) {
 	} catch (error) {
 		next(error);
 	}
+}
+
+export async function employeeChangePrice(req, res, next) {
+	const selectedProductId = req.body.selectedProduct;
+	const newPrice = req.body.newPrice;
+	const employeeId = await db.execute(
+		"SELECT id FROM Employee WHERE username = ?",
+		[req.session.user.username]
+	);
+	const oldPrice = await db.execute(
+		"SELECT price FROM Product WHERE id = ?",
+		[selectedProductId]
+	);
+	await db.execute(
+		"UPDATE Product SET price = ? WHERE id = ?",
+		[newPrice, selectedProductId]
+	);
+	await db.execute(
+		"CALL log_product_update(?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		['update', selectedProductId, null, null, employeeId[0][0].id, null, null, oldPrice[0][0].price, newPrice]
+	);
+	req.flash('success', 'Price updated!');
+	return res.redirect('/employee-main');
+}
+
+export async function employeeChangeStock(req, res, next) {
+	const selectedProductId = req.body.selectedProduct;
+	const newStock = req.body.newStock;
+	const employeeId = await db.execute(
+		"SELECT id FROM Employee WHERE username = ?",
+		[req.session.user.username]
+	);
+	const oldStock = await db.execute(
+		"SELECT stock FROM Product WHERE id = ?",
+		[selectedProductId]
+	);
+	await db.execute(
+		"UPDATE Product SET stock = ? WHERE id = ?",
+		[newStock, selectedProductId]
+	);
+	await db.execute(
+		"CALL log_product_update(?, ?, ?, ?, ?, ?, ?, ?, ?)",
+		['update', selectedProductId, null, null, employeeId[0][0].id, oldStock[0][0].stock, newStock, null, null]
+	);
+	req.flash('success', 'Price updated!');
+	return res.redirect('/employee-main');
 }
 
 export async function getCart(req, res, next) {
@@ -181,7 +239,6 @@ export async function addToCart(req, res, next) {
 			'SELECT stock FROM Product WHERE id = ? AND discontinued = false',
 			[product_id]
 		);
-		console.log(product_rows);
 		const product_stock = product_rows[0].stock;
 
 		const [cart_rows] = await db.execute(
@@ -562,7 +619,6 @@ export async function postEmployeeLogin(req, res) {
 			'SELECT must_reset FROM Employee WHERE username = ?',
 			[username]
 		);
-		console.log(needsChange);
 		if (needsChange[0][0]['must_reset']) {
 			res.redirect('/employee-new-password');
 		} else {

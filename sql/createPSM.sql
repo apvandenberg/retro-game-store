@@ -96,7 +96,7 @@ for each row
 begin
 	if not (@reset_sample_data <=> 1) then
 		signal sqlstate '45000'
-		set message_text = 'Thr prod';
+		set message_text = 'Products are not allowed to be deleted';
 	end if;
 end //
 

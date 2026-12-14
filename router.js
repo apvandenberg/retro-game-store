@@ -73,6 +73,9 @@ router.get('/employee-new-password', (req, res) => {
 });
 router.post('/employee-new-password', controller.setEmployeePassword);
 
+router.post('/employee-change-price', controller.employeeChangePrice);
+router.post('/employee-change-stock', controller.employeeChangeStock);
+
 router.post('/cart/add', controller.addToCart);
 router.post('/cart/modify', controller.modifyCart);
 router.post('/cart/delete', controller.deleteFromCart);
