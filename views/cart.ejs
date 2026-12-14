@@ -22,7 +22,7 @@
       <% cartItems.forEach(item => { %>
         <tr>
           <td><%= item.name %></td>
-          <td><%= item.price %></td>
+          <td>$<%= item.price %></td>
           <td>
             <form action="/cart/modify" method="POST" class="inline">
             <input type="hidden" name="productId" value="<%= item.id %>">

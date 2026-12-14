@@ -106,7 +106,6 @@
             <td><%= log.new_price %></td>
             <td><%= (log.new_price - log.old_price) >= 0 ? '+' : '-' %><%= Math.round((Math.abs(log.new_price - log.old_price) / log.old_price) * 1000) / 10 %>%</td>
             <td><%= log.username %></td>
-            <td><%= log.order_id %></td>
           </tr>
         <% }); %>
       </tbody>

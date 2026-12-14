@@ -19,6 +19,7 @@ export async function getDatabaseTest(req, res, next) {
 export async function getProducts(req, res, next) {
 
 	// selected category on main shopping page dropdown
+	// if req.body?.category is undefined, category is all (category should be all when page visited for first time)
 	const category = req.body?.category ?? 'All';
 
 	const [error] = req.flash('error');
