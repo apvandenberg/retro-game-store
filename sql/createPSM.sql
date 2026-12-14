@@ -96,7 +96,7 @@ for each row
 begin
 	if not (@reset_sample_data <=> 1) then
 		signal sqlstate '45000'
-		set message_text = 'Products are not allowed to be deleted';
+		set message_text = 'Thr prod';
 	end if;
 end //
 
@@ -174,8 +174,8 @@ begin
 			    null,
 			    v_stock,
 			    v_stock - v_quantity,
-			    v_price,
-			    v_price
+			    null,
+			    null
 			);
             set v_total = v_total + (v_price * v_quantity);
         end if;
